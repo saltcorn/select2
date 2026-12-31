@@ -18,6 +18,7 @@ module.exports = {
   isEdit: false,
   configFields: [
     { name: "multiple", label: "Multiple", type: "Bool" },
+    { name: "placeholder", label: "Placeholder", type: "String" },
     /*
     //Doesnt work
     {
@@ -37,6 +38,9 @@ module.exports = {
     const options = (field.options || []).map((o) =>
       option({ value: o.value, selected: selected.includes(o.value) }, o.label),
     );
+    // Select2 needs a blank first option for a single-select placeholder.
+    if (attrs.placeholder && !attrs.multiple && field.options?.[0]?.value !== "")
+      options.unshift(option({ value: "" }, ""));
 
     return (
       select(
@@ -58,6 +62,11 @@ module.exports = {
       }      
       $('#input${text_attr(nm)}filter').select2({ 
             width: '100%',
+            ${
+              attrs.placeholder
+                ? `placeholder: ${JSON.stringify(attrs.placeholder).replace(/</g, "\\u003c")},`
+                : ""
+            }
             ${attrs.stay_open_on_select ? "closeOnSelect: false," : ""}
             dropdownParent: $('#input${text_attr(
               nm,
